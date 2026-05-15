@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDGs 性別平權</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Microsoft JhengHei", sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, #b2dfdb, #e0f2f1); /* 漸層天空藍綠色 */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 頂部導覽列 */
+        header {
+            width: 100%;
+            background-color: #00796b;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        #music-ctrl {
+            background: #004d40;
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+
+        /* ================= 環境特效 ================= */
+        /* 純 CSS 飄動雲朵 */
+        .cloud-container {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            width: 100%;
+            height: 35vh;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.75);
+            border-radius: 100px;
+            animation: moveCloud linear infinite;
+        }
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 1);
+            border-radius: 50%;
+        }
+        .cloud1 {
+            width: 120px; height: 40px;
+            top: 20%;
+            animation-duration: 35s;
+        }
+        .cloud1::before { width: 50px; height: 50px; top: -25px; left: 15px; }
+        .cloud1::after { width: 70px; height: 70px; top: -40px; left: 40px; }
+
+        .cloud2 {
+            width: 160px; height: 50px;
+            top: 55%;
+            animation-duration: 50s;
+            animation-delay: -15s;
+        }
+        .cloud2::before { width: 65px; height: 65px; top: -30px; left: 20px; }
+        .cloud2::after { width: 85px; height: 85px; top: -50px; left: 55px; }
+
+        @keyframes moveCloud {
+            0% { left: -200px; }
+            100% { left: 100%; }
+        }
+
+        /* 純 CSS 微光光點微粒 */
+        .particles {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 3;
+        }
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: flash ease-in-out infinite alternate;
+        }
+        @keyframes flash {
+            0% { opacity: 0.2; transform: translateY(0px) scale(0.8); }
+            100% { opacity: 0.9; transform: translateY(-20px) scale(1.2); }
+        }
+        /* ========================================================== */
+
+        /* 遊戲說明首頁 */
+        #intro-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 77, 64, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            transition: opacity 0.5s ease;
+        }
+        .intro-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            text-align: left;
+        }
+        .intro-card h1 {
+            color: #00796b;
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+        .intro-card ul {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 30px;
+        }
+        .intro-card li {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 12px;
+        }
+        .start-btn-container {
+            display: flex;
+            justify-content: center;
+        }
+        .start-game-btn {
+            background-color: #ff5252;
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255,82,82,0.4);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .start-game-btn:hover {
+            background-color: #e04040;
+            transform: scale(1.05);
+        }
+
+        /* 遊戲地圖區 */
+        #map {
+            position: relative;
+            width: 90%;
+            max-width: 1000px;
+            height: 65vh;
+            background-color: #81c784; 
+            border-radius: 20px;
+            margin-top: 40px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.2), 0 8px 16px rgba(0,0,0,0.1);
+            border: 8px solid #558b2f;
+            z-index: 5;
+        }
+
+        /* 茅草屋樣式 */
+        .hut {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.3s ease;
+        }
+        .hut:hover {
+            transform: scale(1.1);
+        }
+        /* 回答後隱藏小屋 */
+        .hut.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* 純 CSS 繪製的小屋 */
+        .hut::before { 
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            border-left: 35px solid transparent;
+            border-right: 35px solid transparent;
+            border-bottom: 35px solid #bcaaa4;
+        }
+        .hut::after { 
+            content: '';
+            position: absolute;
+            bottom: 0; left: 10px;
+            width: 50px;
+            height: 35px;
+            background-color: #d7ccc8;
+            border: 1px solid #a1887f;
+        }
+        /* 屋號標籤 */
+        .hut-label {
+            position: absolute;
+            bottom: -22px;
+            width: 100%;
+            text-align: center;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            font-size: 0.8rem;
+            border-radius: 5px;
+            padding: 2px 0;
+        }
+
+        /* 彈出視窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .modal {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .option-btn {
+            background-color: #f5f5f5;
+            border: 2px solid #b2dfdb;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        .option-btn:hover {
+            background-color: #e0f2f1;
+            border-color: #00796b;
+        }
+        
+        .result-btn {
+            background-color: #00796b;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .result-btn:hover {
+            background-color: #004d40;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgm" loop>
+        <source src="https://actions.google.com/sounds/v1/weather/rain_heavy_loud.ogg" type="audio/ogg">
+    </audio>
+
+    <div class="cloud-container">
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+    </div>
+
+    <div class="particles" id="particle-container"></div>
+
+    <div id="intro-overlay">
+        <div class="intro-card">
+            <h1>歡迎來到 SDGs 性別平權大挑戰</h1>
+            <ul>
+                <li>☆ 請點選畫面中的茅草屋，每個茅草屋搭配 1 題單選題。</li>
+                <li>☆ 答題後，不論對、錯，答過題的茅草屋都會隱藏消失。</li>
+                <li>☆ 答對的題數如果小於 8 題，就出現重新挑戰的訊息與按鈕，請重新挑戰。</li>
+                <li>☆ 答對 8 題(含)以上，可以進入下一個關卡。</li>
+                <li>☆ 全部的關卡完成，可以製作個人的過關證書喔！</li>
+            </ul>
+            <div class="start-btn-container">
+                <button class="start-game-btn" onclick="startGame()">開始遊戲</button>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div style="display: flex; align-items: center;">
+            <div id="game-title">SDGs 性別平權</div>
+            <button id="music-ctrl" onclick="toggleMusic(event)">🎵 音樂：關</button>
+        </div>
+        <div id="score-board">答對題數：<span id="score">0</span> / 8 題即可過關</div>
+    </header>
+
+    <div id="map"></div>
+
+    <div class="modal-overlay" id="quiz-modal">
+        <div class="modal">
+            <h3 id="question-text">題目載入中...</h3>
+            <div class="options-container" id="options-box"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="result-modal">
+        <div class="modal">
+            <h2 id="result-title">遊戲結束</h2>
+            <p id="result-text"></p>
+            <div id="result-action-box"></div>
+        </div>
+    </div>
+
+    <script>
+        // 10題性別平權題目
+        const quizData = [
+            { q: "SDGs 目標 5 的核心宗旨是什麼？", a: ["消除飢餓", "實現性別平等", "保護海洋生態"], correct: 1 },
+            { q: "以下哪項不屬於同工同酬的範疇？", a: ["相同工作獲得相同報酬", "因性別不同而有薪資落差", "消除職場性別薪資差距"], correct: 1 },
+            { q: "推動性別平權主要是誰的責任？", a: ["只有女性", "只有政府", "社會上每一個人"], correct: 2 },
+            { q: "刻板印象認為「男生學理工、女生學人文」，這違反了什麼概念？", a: ["多樣性與適才適所", "經濟發展", "科技創新"], correct: 0 },
+            { q: "在家庭中，家務勞動應該如何分配？", a: ["全由女性承擔", "根據成員時間與能力共同分擔", "全由男性承擔"], correct: 1 },
+            { q: "什麼是「玻璃天花板」效應？", a: ["建築物的設計缺陷", "形容女性在職場晉升時遭遇的無形障礙", "一種新型的環保材料"], correct: 1 },
+            { q: "確保女性全面參與政治、經濟與公共決策，是 SDGs 的目標之一嗎？", a: ["是的，非常重要", "不是，這不重要", "視國家情況而定"], correct: 0 },
+            { q: "「育嬰假」應該由誰來申請？", a: ["只能由媽媽申請", "只能由爸爸申請", "父母雙方皆有權利申請"], correct: 2 },
+            { q: "遇到性騷擾或不平等對待時，應該怎麼做？", a: ["隱忍不發", "勇敢發聲尋求協助或申訴", "自認倒楣換工作"], correct: 1 },
+            { q: "以下何者有助於打破性別偏見？", a: ["多了解不同性別的傑出成就", "繼續複製傳統觀念", "拒絕與不同性別合作"], correct: 0 }
+        ];
+
+        // 10間茅草屋在地圖上的相對座標百分比 (X, Y) 
+        const hutPositions = [
+            { x: 8, y: 15 }, { x: 30, y: 10 }, { x: 52, y: 18 }, { x: 74, y: 12 }, { x: 88, y: 28 },
+            { x: 14, y: 58 }, { x: 38, y: 50 }, { x: 62, y: 55 }, { x: 80, y: 68 }, { x: 46, y: 76 }
+        ];
+
+        let score = 0;
+        let answeredCount = 0;
+        let currentQuizIndex = null;
+        let isGameOver = false;
+
+        const map = document.getElementById('map');
+        const scoreDisplay = document.getElementById('score');
+        const quizModal = document.getElementById('quiz-modal');
+        const resultModal = document.getElementById('result-modal');
+        const bgm = document.getElementById('bgm');
+        const musicCtrl = document.getElementById('music-ctrl');
+
+        // 音樂播放與暫停
+        function toggleMusic(event) {
+            if(event) event.stopPropagation();
+            if (bgm.paused) {
+                bgm.play().catch(e => console.log("播放受限"));
+                bgm.volume = 0.4;
+                musicCtrl.innerText = "🎵 音樂：開";
+            } else {
+                bgm.pause();
+                musicCtrl.innerText = "🎵 音樂：關";
+            }
+        }
+
+        // 開始遊戲按鈕觸發
+        function startGame() {
+            // 隱藏說明首頁
+            document.getElementById('intro-overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('intro-overlay').style.display = 'none';
+            }, 500);
+
+            // 啟動背景音樂
+            bgm.play().then(() => {
+                bgm.volume = 0.4;
+                musicCtrl.innerText = "🎵 音樂：開";
+            }).catch(() => console.log("等待互動解鎖音訊"));
+
+            // 載入遊戲物件與特效
+            initGameElements();
+        }
+
+        // 產生動態光點微粒
+        function createParticles() {
+            const container = document.getElementById('particle-container');
+            for (let i = 0; i < 20; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.width = Math.random() * 6 + 4 + 'px';
+                p.style.height = p.style.width;
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 90 + '%';
+                p.style.animationDuration = Math.random() * 3 + 2 + 's';
+                p.style.animationDelay = Math.random() * 2 + 's';
+                container.appendChild(p);
+            }
+        }
+
+        // 初始化村莊地圖
+        function initGameElements() {
+            createParticles();
+
+            map.innerHTML = '';
+            for (let i = 0; i < 10; i++) {
+                const hut = document.createElement('div');
+                hut.className = 'hut';
+                hut.id = 'hut-' + i;
+                hut.style.left = hutPositions[i].x + '%';
+                hut.style.top = hutPositions[i].y + '%';
+                
+                // 顯示屋號標籤
+                const label = document.createElement('div');
+                label.className = 'hut-label';
+                label.innerText = '小屋 ' + (i + 1);
+                hut.appendChild(label);
+
+                // 點擊小屋觸發答題
+                hut.addEventListener('click', () => openQuiz(i));
+                map.appendChild(hut);
+            }
+        }
+
+        // 開啟題目彈出視窗
+        function openQuiz(index) {
+            if (isGameOver) return;
+            currentQuizIndex = index;
+            
+            const data = quizData[index];
+            document.getElementById('question-text').innerText = `【第 ${index + 1} 題】${data.q}`;
+            
+            const optionsBox = document.getElementById('options-box');
+            optionsBox.innerHTML = '';
+            
+            data.a.forEach((option, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = option;
+                btn.onclick = () => checkAnswer(idx);
+                optionsBox.appendChild(btn);
+            });
+            
+            quizModal.style.display = 'flex';
+        }
+
+        // 檢查答案
+        function checkAnswer(selectedIndex) {
+            quizModal.style.display = 'none';
+            const data = quizData[currentQuizIndex];
+            
+            // 答題後，不論對錯，該間小屋立刻隱藏消失
+            const targetHut = document.getElementById('hut-' + currentQuizIndex);
+            if (targetHut) {
+                targetHut.classList.add('hidden');
+            }
+
+            if (selectedIndex === data.correct) {
+                score++;
+                scoreDisplay.innerText = score;
+                alert("答對了！太棒了！");
+            } else {
+                alert(`答錯了！正確答案是："${data.a[data.correct]}"`);
+            }
+
+            answeredCount++;
+
+            // 提早過關判定（達到 8 題）
+            if (score >= 8) {
+                isGameOver = true;
+                setTimeout(showFinalResult, 500);
+                return;
+            }
+
+            // 10 題答完仍未滿 8 題判定失敗
+            if (answeredCount === 10 && score < 8) {
+                isGameOver = true;
+                setTimeout(showFinalResult, 500);
+            }
+        }
+
+        // 顯示最終結算
+        function showFinalResult() {
+            const title = document.getElementById('result-title');
+            const text = document.getElementById('result-text');
+            const actionBox = document.getElementById('result-action-box');
+            actionBox.innerHTML = '';
+
+            if (score >= 8) {
+                title.innerText = "🎉 恭喜通關！";
+                title.style.color = "#2e7d32";
+                text.innerText = `表現優異！你總共答對了 ${score} 題，成功通過第一關。全部關卡完成後可以製作專屬過關證書喔！`;
+                
+                const nextBtn = document.createElement('a');
+                nextBtn.className = 'result-btn';
+                nextBtn.href = 'level2.html';
+                nextBtn.innerText = '前往下一關';
+                actionBox.appendChild(nextBtn);
+            } else {
+                title.innerText = "❌ 挑戰失敗";
+                title.style.color = "#c62828";
+                text.innerText = `你只答對了 ${score} 題（未滿 8 題）。請點選下方按鈕重新挑戰！`;
+                
+                const retryBtn = document.createElement('button');
+                retryBtn.className = 'result-btn';
+                retryBtn.innerText = '重新挑戰';
+                retryBtn.onclick = () => { window.location.reload(); };
+                actionBox.appendChild(retryBtn);
+            }
+
+            resultModal.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

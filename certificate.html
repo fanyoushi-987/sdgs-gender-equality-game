@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>性別平權學習證書</title>
+    <style>
+        body {
+            font-family: 'Noto Serif TC', Georgia, serif;
+            background: #f4f1de;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        /* 控制操作面板（列印時會隱藏） */
+        #control-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+            width: 80%;
+            max-width: 400px;
+        }
+        input[type="text"] {
+            padding: 10px;
+            width: 70%;
+            font-size: 1rem;
+            border: 2px solid #3d5a80;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        button {
+            padding: 10px 25px;
+            background: #2a9d8f;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background: #21867a; }
+
+        /* 證書主體樣式 */
+        #certificate {
+            background: white;
+            width: 800px;
+            height: 550px;
+            padding: 40px;
+            box-sizing: border-box;
+            border: 20px double #e07a5f;
+            outline: 5px solid #3d5a80;
+            outline-offset: -15px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        .cert-title {
+            font-size: 3rem;
+            color: #3d5a80;
+            margin-top: 30px;
+            letter-spacing: 4px;
+        }
+        .cert-subtitle {
+            font-size: 1.5rem;
+            color: #e07a5f;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .cert-body {
+            font-size: 1.4rem;
+            line-height: 2;
+            margin-top: 50px;
+            color: #2b2d42;
+        }
+        .user-name {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #2a9d8f;
+            border-bottom: 2px solid #2a9d8f;
+            padding: 0 15px;
+            display: inline-block;
+            min-width: 150px;
+        }
+        .cert-footer {
+            position: absolute;
+            bottom: 40px;
+            right: 60px;
+            font-size: 1.1rem;
+            color: #6c757d;
+        }
+
+        /* 🖨️ 列印與轉存 PDF 的關鍵 CSS 設定 */
+        @media print {
+            body { background: white; }
+            #control-panel { display: none !important; } /* 隱藏輸入控制區 */
+            #certificate {
+                box-shadow: none;
+                border-color: #e07a5f !important;
+                -webkit-print-color-adjust: exact; /* 保留顏色背景 */
+                print-color-adjust: exact;
+                position: absolute;
+                top: 0; left: 0; right: 0; bottom: 0; margin: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="control-panel">
+        <h3>請輸入您的姓名以產生證書</h3>
+        <input type="text" id="name-input" placeholder="請輸入姓名" oninput="updateName()">
+        <br>
+        <button onclick="printCertificate()">下載 / 列印證書</button>
+    </div>
+
+    <div id="certificate">
+        <div class="cert-title">學習榮譽證書</div>
+        <div class="cert-subtitle">SDGs 性別平權小達人</div>
+        
+        <div class="cert-body">
+            茲證明 🏆 <span id="cert-name" class="user-name">（請輸入姓名）</span> 同學<br>
+            已成功通過「SDGs 性別平權」所有關卡考驗，<br>
+            具備優秀的性別平等意識與實踐精神，特頒此證以茲鼓勵。
+        </div>
+
+        <div class="cert-footer">
+            <p>SDGs 永續線上學習中心</p>
+            <p id="current-date"></p>
+        </div>
+    </div>
+
+    <script>
+        // 即時將輸入的名字對應到證書上
+        function updateName() {
+            const inputVal = document.getElementById('name-input').value;
+            const nameSpan = document.getElementById('cert-name');
+            if(inputVal.trim() !== "") {
+                nameSpan.innerText = inputVal;
+            } else {
+                nameSpan.innerText = "（請輸入姓名）";
+            }
+        }
+
+        // 呼叫列印
+        function printCertificate() {
+            const inputVal = document.getElementById('name-input').value;
+            if(inputVal.trim() === "") {
+                alert("請先輸入您的姓名再進行下載列印唷！");
+                return;
+            }
+            window.print();
+        }
+
+        // 自動帶入今日日期
+        const today = new Date();
+        document.getElementById('current-date').innerText = `${today.getFullYear()} 年 ${today.getMonth() + 1} 月 ${today.getDate()} 日`;
+    </script>
+</body>
+</html>

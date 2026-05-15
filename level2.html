@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDGs 性別平權-情境題</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0; padding: 0;
+            background: #fff3b0;
+            overflow: hidden;
+            user-select: none;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background: #e07a5f;
+            color: white;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        #score { font-weight: bold; color: #f4f1de; }
+        
+        /* 遊樂園場景 */
+        #amusement-park {
+            width: 100vw;
+            height: calc(100vh - 60px);
+            background: linear-gradient(to bottom, #a8dadc, #f1faee);
+            position: relative;
+        }
+        .facility {
+            position: absolute;
+            background: #457b9d;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        /* 隨機花朵樣式 */
+        .flower {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: #e63946;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.5rem;
+            transition: transform 0.2s;
+        }
+        .flower::after {
+            content: ''; position: absolute;
+            width: 20px; height: 20px; background: #ffb703; border-radius: 50%;
+        }
+        .flower:hover { transform: scale(1.15); }
+        .flower.clicked { background: #9b2226; cursor: not-allowed; }
+
+        /* 彈出視窗與拖曳區塊 */
+        .modal {
+            display: none; position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            justify-content: center; align-items: center; z-index: 100;
+        }
+        .modal-content {
+            background: white; padding: 25px; border-radius: 20px;
+            width: 85%; max-width: 700px; text-align: center;
+        }
+        .drag-container {
+            display: flex; justify-content: space-around; margin: 20px 0;
+        }
+        .drop-zone {
+            width: 45%; min-height: 150px; background: #f8f9fa;
+            border: 3px dashed #6c757d; border-radius: 10px;
+            padding: 10px; box-sizing: border-box;
+        }
+        .drop-zone.hover { border-color: #2a9d8f; background: #e9f5f2; }
+        #equal-zone { border-color: #2a9d8f; }
+        #unequal-zone { border-color: #e63946; }
+        
+        .items-pool {
+            background: #e9ecef; padding: 15px; border-radius: 10px;
+            min-height: 60px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+        }
+        .drag-item {
+            background: #3d5a80; color: white; padding: 8px 15px;
+            border-radius: 5px; cursor: grab; font-size: 0.95rem;
+        }
+        .drag-item:active { cursor: grabbing; }
+
+        .btn {
+            padding: 10px 25px; border: none; border-radius: 20px;
+            cursor: pointer; font-weight: bold; margin-top: 15px; font-size: 1rem;
+        }
+        .btn-submit { background: #ee6c4d; color: white; }
+        .btn-action { color: white; font-size: 1.2rem; padding: 12px 30px; text-decoration: none; display: inline-block;}
+    </style>
+</head>
+<body>
+
+    <header>
+        <div id="title">SDGs 性別平權-情境題</div>
+        <div id="score">答對題數: <span id="correct-count">0</span> / 6</div>
+    </header>
+
+    <div id="amusement-park">
+        <div class="facility" style="top: 10%; left: 15%;">🎡 摩天輪</div>
+        <div class="facility" style="top: 15%; left: 65%;">🎢 雲霄飛車</div>
+        <div class="facility" style="top: 30%; left: 40%;">🎠 旋轉木馬</div>
+
+        </div>
+
+    <div class="modal" id="drag-modal">
+        <div class="modal-content">
+            <h3>請將下方的情境拖曳至正確的盒子中</h3>
+            <div class="items-pool" id="items-pool"></div>
+            <div class="drag-container">
+                <div class="drop-zone" id="equal-zone" data-type="equal"><h4>性別平等</h4></div>
+                <div class="drop-zone" id="unequal-zone" data-type="unequal"><h4>性別不平等</h4></div>
+            </div>
+            <button class="btn btn-submit" onclick="submitGroup()">提交本組答案</button>
+        </div>
+    </div>
+
+    <div class="modal" id="result-modal">
+        <div class="modal-content" style="position: absolute; top:50%; left:50%; transform: translate(-50%, -50%);">
+            <h2>最終結算結果</h2>
+            <h1 id="rank-text" style="color: #e63946;"></h1>
+            <p id="total-score-text"></p>
+            <div id="result-action"></div>
+        </div>
+    </div>
+
+    <script>
+        // 3個花朵對應的題組，每組2個觀念
+        const flowerGroups = [
+            {
+                id: 1,
+                items: [
+                    { id: "g1_1", text: "公司不論男女發給相同職位的薪水", type: "equal" },
+                    { id: "g1_2", text: "面試官以『未來有生育計畫』拒絕錄用女性", type: "unequal" }
+                ]
+            },
+            {
+                id: 2,
+                items: [
+                    { id: "g2_1", text: "學校允許男同學自由選擇家政或修繕課", type: "equal" },
+                    { id: "g2_2", text: "弟弟哭泣時，爸爸說『男生哭什麼，沒出息』", type: "unequal" }
+                ]
+            },
+            {
+                id: 3,
+                items: [
+                    { id: "g3_1", text: "育兒假可由父母雙方自由協調申請", type: "equal" },
+                    { id: "g3_2", text: "認為溫柔的男同學一定是同性戀而排擠他", type: "unequal" }
+                ]
+            }
+        ];
+
+        let totalCorrect = 0;
+        let finishedGroups = 0;
+        let currentGroupData = null;
+
+        const park = document.getElementById('amusement-park');
+        const dragModal = document.getElementById('drag-modal');
+
+        // 生成隨機下半部位置的花朵 (下半部 y: 50% ~ 80%, x: 10% ~ 80%)
+        function initFlowers() {
+            flowerGroups.forEach((group, index) => {
+                const flower = document.createElement('div');
+                flower.className = 'flower';
+                flower.id = `flower-${group.id}`;
+                
+                const randomX = Math.floor(Math.random() * 70) + 10; 
+                const randomY = Math.floor(Math.random() * 30) + 55; 
+
+                flower.style.left = `${randomX}%`;
+                flower.style.top = `${randomY}%`;
+                
+                flower.onclick = () => openDragQuiz(group, flower);
+                park.appendChild(flower);
+            });
+        }
+
+        // 開啟拖曳關卡
+        function openDragQuiz(group, flowerElement) {
+            if (flowerElement.classList.contains('clicked')) return;
+            currentGroupData = group;
+            flowerElement.classList.add('clicked');
+
+            // 清空舊數據
+            document.getElementById('items-pool').innerHTML = '';
+            document.getElementById('equal-zone').innerHTML = '<h4>性別平等</h4>';
+            document.getElementById('unequal-zone').innerHTML = '<h4>性別不平等</h4>';
+
+            // 渲染拖曳物件
+            group.items.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'drag-item';
+                el.draggable = true;
+                el.id = item.id;
+                el.innerText = item.text;
+                el.ondragstart = (e) => e.dataTransfer.setData("text", e.target.id);
+                document.getElementById('items-pool').appendChild(el);
+            });
+
+            setupDropZones();
+            dragModal.style.display = 'flex';
+        }
+
+        function setupDropZones() {
+            const zones = document.querySelectorAll('.drop-zone, .items-pool');
+            zones.forEach(zone => {
+                zone.ondragover = (e) => e.preventDefault();
+                zone.ondragenter = () => zone.classList.add('hover');
+                zone.ondragleave = () => zone.classList.remove('hover');
+                zone.ondrop = (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('hover');
+                    const id = e.dataTransfer.getData("text");
+                    const draggedEl = document.getElementById(id);
+                    if (draggedEl) zone.appendChild(draggedEl);
+                };
+            });
+        }
+
+        // 提交該花朵組別的答案
+        function submitGroup() {
+            let groupCorrect = 0;
+            
+            // 檢查性別平等盒
+            const equalZoneItems = document.getElementById('equal-zone').querySelectorAll('.drag-item');
+            equalZoneItems.forEach(item => {
+                const data = currentGroupData.items.find(i => i.id === item.id);
+                if (data && data.type === 'equal') groupCorrect++;
+            });
+
+            // 檢查性別不平等盒
+            const unequalZoneItems = document.getElementById('unequal-zone').querySelectorAll('.drag-item');
+            unequalZoneItems.forEach(item => {
+                const data = currentGroupData.items.find(i => i.id === item.id);
+                if (data && data.type === 'unequal') groupCorrect++;
+            });
+
+            totalCorrect += groupCorrect;
+            document.getElementById('correct-count').innerText = totalCorrect;
+            
+            dragModal.style.display = 'none';
+            finishedGroups++;
+
+            if (finishedGroups === 3) {
+                showFinalRanking();
+            }
+        }
+
+        // 計算等級與顯示終局畫面
+        function showFinalRanking() {
+            const resultModal = document.getElementById('result-modal');
+            const rankText = document.getElementById('rank-text');
+            const scoreText = document.getElementById('total-score-text');
+            const actionDiv = document.getElementById('result-action');
+
+            scoreText.innerText = `你在 6 個情境中正確歸類了 ${totalCorrect} 個！`;
+
+            if (totalCorrect <= 2) {
+                rankText.innerText = "等級：再加油";
+                actionDiv.innerHTML = `<button class="btn btn-action" style="background:#e63946" onclick="location.reload()">再次挑戰</button>`;
+            } else if (totalCorrect <= 4) {
+                rankText.innerText = "等級：進步中";
+                actionDiv.innerHTML = `<button class="btn btn-action" style="background:#e63946" onclick="location.reload()">再次挑戰</button>`;
+            } else {
+                rankText.innerText = "等級：平權達人";
+                actionDiv.innerHTML = `<a href="certificate.html" class="btn btn-action" style="background:#2a9d8f">下載學習證書</a>`;
+            }
+
+            resultModal.style.display = 'flex';
+        }
+
+        initFlowers();
+    </script>
+</body>
+</html>
